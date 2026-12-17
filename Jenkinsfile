@@ -4,7 +4,7 @@ pipeline {
         upstream(upstreamProjects: 'UCSB-PSTAT GitHub/base-rstudio/main', threshold: hudson.model.Result.SUCCESS)
     }
     environment {
-        IMAGE_NAME = '<COURSE/IMAGE ID>'
+        IMAGE_NAME = 'envs-193dd'
         CONTAINER_REGISTRY  = 'registry.cloud.college.ucsb.edu'
     }
     stages {
@@ -41,7 +41,7 @@ pipeline {
                         container('podman') {
                             sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME which rstudio'
                             sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME R -q -e "getRversion() >= \\"4.5.2\\"" | tee /dev/stderr | grep -q "TRUE"'
-                            //sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME R -e "library(\"<library>\");library(\"<library>\")"'
+                            sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME R -e "library(\"tidyverse\");library(\"janitor\");library(\"Hmisc\");library(\"readxl\");library(\"lterdatasampler\");library(\"effectsize\");library(\"rstatix\");library(\"car\");library(\"paletteer\");library(\"ggthemes\");library(\"ggpomological\");library(\"gghighlight\");library(\"patchwork\");library(\"gganimate\");library(\"ggimage\");library(\"plotly\");library(\"here\");library(\"flextable\");library(\"ggeffects\");library(\"GGally\");library(\"MuMIn\");library(\"gt\");library(\"gtsummary\");library(\"modelsummary\");library(\"gitcreds\");library(\"usethis\");library(\"directlabels\");library(\"NatParksPalettes\");library(\"DT\");library(\"scales\")"'
                             sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME jupyter labextension list | grep "@jupyter-ai" | grep "@jupyter-ai.*enabled.*OK"'
                             sh 'podman run -d --name=$IMAGE_NAME --rm --pull=never -p 8888:8888 localhost/$IMAGE_NAME start-notebook.sh --NotebookApp.token="jenkinstest"'
                             retry (6) {
